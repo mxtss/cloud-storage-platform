@@ -1,3 +1,4 @@
+from botocore.config import Config
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
@@ -10,16 +11,22 @@ from app.core.config import settings
 def _s3_client():
     if not settings.s3_bucket:
         raise RuntimeError("S3_BUCKET must be configured when STORAGE_BACKEND=s3")
+
     try:
         import boto3
     except ImportError as exc:
         raise RuntimeError("Install boto3 to use S3 storage") from exc
+
     return boto3.client(
         "s3",
         region_name=settings.s3_region,
         endpoint_url=settings.s3_endpoint_url,
         aws_access_key_id=settings.s3_access_key_id,
         aws_secret_access_key=settings.s3_secret_access_key,
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"},
+        ),
     )
 
 
