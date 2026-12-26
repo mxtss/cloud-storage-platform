@@ -1,4 +1,6 @@
+
 services:
+  # Backend - FastAPI
   - type: web
     name: cloudspace-api
     runtime: python
@@ -35,10 +37,9 @@ services:
       - key: BACKEND_CORS_ORIGINS
         value: https://cloudspace-web.onrender.com
 
-  - type: web
+  # Frontend - React Static Site
+  - type: static
     name: cloudspace-web
-    runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
